@@ -21,4 +21,4 @@ on:
 
 jobs:
   image:
-    uses: rkosegi/github-workflows/.github/workflows/publish-image.yaml@9c2fa7903f12c13f9d0d391583de72f671bc8d9a # v0.0.13
+    uses: rkosegi/github-workflows/.github/workflows/publish-image.yaml@d9d2eafa1af7b6b5e06409590c6a7926542a1c12 # v0.0.15
