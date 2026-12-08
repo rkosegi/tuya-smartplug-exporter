@@ -31,4 +31,4 @@ permissions:
 
 jobs:
   ci:
-    uses: rkosegi/github-workflows/.github/workflows/go-ci.yaml@d9d2eafa1af7b6b5e06409590c6a7926542a1c12 # v0.0.15
+    uses: rkosegi/github-workflows/.github/workflows/go-ci.yaml@61c3150589f9b21006ec95eb4e1c847e11422d4f # v0.0.18
