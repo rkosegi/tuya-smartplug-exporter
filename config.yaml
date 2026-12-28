@@ -7,6 +7,7 @@ devices:
     address: 192.168.1.5
     connectTimeout: 5s
     readTimeout: 3s
+    heartbeatInterval: 10s
     protocol: tuya3.4
     extraLabels:
       tld.acme.myapp/room: kitchen

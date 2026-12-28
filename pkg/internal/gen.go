@@ -31,6 +31,11 @@ type DeviceConnectionSpec struct {
 	// ExtraLabels Extra labels to set for this device
 	ExtraLabels *map[string]string `json:"extraLabels,omitempty" yaml:"extraLabels,omitempty"`
 
+	// HeartbeatInterval How often to send heartbeat to keep session with device alive.
+	// Session is reconnected when device does not respond for 2.5x of this interval.
+	// Default value is 10s
+	HeartbeatInterval time.Duration `json:"heartbeatInterval" yaml:"heartbeatInterval"`
+
 	// Id Device ID from Tuya API
 	Id string `json:"id" yaml:"id"`
 
@@ -41,7 +46,7 @@ type DeviceConnectionSpec struct {
 	// Default value is "tuya3.1"
 	Protocol string `json:"protocol" yaml:"protocol"`
 
-	// ReadTimeout Network read timeout.
+	// ReadTimeout How long to wait for device to respond to status query during scrape.
 	// Default value is 10s
 	ReadTimeout time.Duration `json:"readTimeout" yaml:"readTimeout"`
 

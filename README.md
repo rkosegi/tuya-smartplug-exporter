@@ -33,7 +33,13 @@ devices:
     address: 192.168.1.5:6668
     connectTimeout: 10s
     readTimeout: 7s
+    heartbeatInterval: 10s
 ```
+
+Exporter keeps long-running session to every device. Session is kept alive by heartbeats (`heartbeatInterval`, 10s by default)
+and transparently re-established when device stops responding for 2.5x of that interval.
+On each scrape, status is queried over already established session and exporter waits up to `readTimeout` for response.
+Unsolicited status updates (e.g. when plug is switched by physical button) are applied as they arrive.
 
 _Note: there is JSON schema for configuration [here](config.schema.v1.json)_
 
@@ -89,6 +95,8 @@ tuya_smartplug_sent_packets_total{device="livingroom-1"} 9
 | `tuya_smartplug_sent_packets_total`        | `Counter` | Total number of sent packets                            | Device |
 | `tuya_smartplug_last_success_read_seconds` | `Gauge`   | Unix timestamp in seconds when last read was successful | Device |
 | `tuya_smartplug_last_failed_read_seconds`  | `Gauge`   | Unix timestamp in seconds when last read has failed     | Device |
+| `tuya_smartplug_connected`                 | `Gauge`   | Whether session to device is established (1 or 0)       | Device |
+| `tuya_smartplug_connections_total`         | `Counter` | Total number of established sessions (reconnects)       | Device |
 
 
 ### Install using Helm chart to k8s cluster

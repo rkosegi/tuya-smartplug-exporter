@@ -39,7 +39,11 @@
         },
         "readTimeout": {
           "type": "string",
-          "description": "Network read timeout.\nDefault value is 10s"
+          "description": "How long to wait for device to respond to status query during scrape.\nDefault value is 10s"
+        },
+        "heartbeatInterval": {
+          "type": "string",
+          "description": "How often to send heartbeat to keep session with device alive.\nSession is reconnected when device does not respond for 2.5x of this interval.\nDefault value is 10s"
         },
         "writeTimeout": {
           "type": "string",
