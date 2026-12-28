@@ -17,6 +17,7 @@ limitations under the License.
 package exporter
 
 import (
+	"context"
 	"log/slog"
 	"maps"
 	"runtime/debug"
@@ -24,80 +25,19 @@ import (
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
-	"github.com/rkosegi/tuya-proto/client"
-	"github.com/rkosegi/tuya-proto/dto"
-	"github.com/rkosegi/tuya-proto/proto"
 	"github.com/rkosegi/tuya-smartplug-exporter/pkg/internal"
-	"github.com/samber/lo"
 )
 
 type exporter struct {
 	m       GlobalMetrics
 	cfg     *internal.ConfigSpec
 	l       *slog.Logger
-	clients map[string]client.BlockingClient
+	devices map[string]*device
 }
 
 func (e *exporter) Describe(ch chan<- *prometheus.Desc) {
 	e.m.Error.Describe(ch)
 	e.m.TotalScrapes.Describe(ch)
-}
-
-func (e *exporter) clientForDevice(dc internal.DeviceConnectionSpec) client.BlockingClient {
-	ver := proto.Version31
-	switch dc.Protocol {
-	case "tuya3.4":
-		ver = proto.Version34
-	case "tuya3.5":
-		ver = proto.Version35
-	}
-	if dc.ConnectTimeout == 0 {
-		dc.ConnectTimeout = time.Second * 10
-	}
-	if dc.ReadTimeout == 0 {
-		dc.ReadTimeout = time.Second * 10
-	}
-	if dc.WriteTimeout == 0 {
-		dc.WriteTimeout = time.Second * 10
-	}
-	return client.NewBlockingClient(ver, dc.Address, []byte(dc.Key),
-		client.WithTimeout(dc.ConnectTimeout),
-		client.WithReadTimeout(dc.ReadTimeout),
-		client.WithWriteTimeout(dc.WriteTimeout),
-		client.WithLogger(e.l.With("address", dc.Address, "protocol", dc.Protocol)),
-	)
-}
-
-func (e *exporter) statusForDevice(name string) (*internal.DpQueryResponse, *dto.ProtoStats, error) {
-	cl := e.clients[name]
-	dc := e.cfg.Devices[name]
-	var err error
-	if !cl.IsConnected() {
-		if err = cl.Connect(); err != nil {
-			return nil, new(cl.Stats()), err
-		}
-	}
-	defer func() {
-		_ = cl.Close()
-	}()
-	switch dc.Protocol {
-	case "tuya3.4", "tuya3.5":
-		if err = cl.Send(proto.CmdIdTypeDpQueryNew, make(map[string]any)); err != nil {
-			return nil, new(cl.Stats()), err
-		}
-	default:
-		if err = cl.Send(proto.CmdIdTypeDpQuery, dto.DpQueryRequest{
-			GwId:  dc.Id,
-			DevId: dc.Id,
-		}); err != nil {
-			return nil, new(cl.Stats()), err
-		}
-	}
-	var out internal.DpQueryResponse
-	if err = cl.Read(&out); err != nil {
-		return nil, new(cl.Stats()), err
-	}
-	return &out, new(cl.Stats()), nil
 }
 
 func (e *exporter) Collect(ch chan<- prometheus.Metric) {
@@ -110,75 +50,93 @@ func (e *exporter) Collect(ch chan<- prometheus.Metric) {
 		e.m.Error.Collect(ch)
 		e.m.TotalScrapes.Collect(ch)
 	}()
-	for dname := range e.cfg.Devices {
+	for _, d := range e.devices {
 		wg.Add(1)
-		go e.collectDevice(dname, ch, &wg)
+		go e.collectDevice(d, ch, &wg)
 	}
 }
 
-func (e *exporter) collectDevice(dname string, ch chan<- prometheus.Metric, wg *sync.WaitGroup) {
+func (e *exporter) collectDevice(d *device, ch chan<- prometheus.Metric, wg *sync.WaitGroup) {
 	defer wg.Done()
-	l := e.l.With("device", dname)
 	m := e.newDeviceMetrics()
 	start := time.Now()
-	labels := prometheus.Labels{"device": dname}
-	devCfg := e.cfg.Devices[dname]
-	if devCfg.ExtraLabels != nil {
-		maps.Copy(labels, *devCfg.ExtraLabels)
+	labels := prometheus.Labels{"device": d.name}
+	if d.cfg.ExtraLabels != nil {
+		maps.Copy(labels, *d.cfg.ExtraLabels)
+	}
+
+	scrapeFailed := func() {
+		m.ScrapeErrors.With(labels).Inc()
+		e.m.Error.Set(1)
+		d.mu.Lock()
+		d.lastFailedReadTs = time.Now()
+		d.mu.Unlock()
 	}
 
 	func() {
 		defer func() {
 			if err := recover(); err != nil {
-				l.Error("unhandled error during scrape", "error", err, "stack", string(debug.Stack()))
-				m.ScrapeErrors.With(labels).Inc()
-				e.m.Error.Set(1)
-				m.lastFailedReadTs = time.Now()
-				m.LastFailedRead.With(labels).Set(float64(m.lastSuccessReadTs.Unix()))
+				d.l.Error("unhandled error during scrape", "error", err, "stack", string(debug.Stack()))
+				scrapeFailed()
 			}
 		}()
-		status, stats, err := e.statusForDevice(dname)
-		if stats != nil {
-			m.ReadPackets.With(labels).Add(float64(stats.ReadPkts))
-			m.SentPackets.With(labels).Add(float64(stats.SentPkts))
-			if stats.ReadErrs > 0 {
-				m.ReadErrors.With(labels).Add(float64(stats.ReadErrs))
-			}
-			if stats.SentErrs > 0 {
-				m.SentErrors.With(labels).Add(float64(stats.SentErrs))
-			}
-		}
+		dps, err := d.query(context.Background())
 		if err != nil {
-			l.Warn("error during scrape", "error", err)
-			m.ScrapeErrors.With(labels).Inc()
-			e.m.Error.Set(1)
-			m.lastFailedReadTs = time.Now()
-			m.LastFailedRead.With(labels).Set(float64(m.lastFailedReadTs.Unix()))
-		} else {
-			m.lastSuccessReadTs = time.Now()
-			m.LastSuccessRead.With(labels).Set(float64(m.lastSuccessReadTs.Unix()))
+			d.l.Warn("error during scrape", "error", err)
+			scrapeFailed()
+			return
+		}
+		d.mu.Lock()
+		d.lastSuccessReadTs = time.Now()
+		d.mu.Unlock()
 
-			l.Debug("Status of device", "status", status.Dps)
+		d.l.Debug("Status of device", "status", dps)
+		if v, ok := dpNumber(dps, dpCurrent); ok {
+			m.Current.With(labels).Set(v / 1000)
+		}
+		// sometimes it reports 0 volts, but that is impossible in reality
+		if v, ok := dpNumber(dps, dpVoltage); ok && v != 0 {
+			m.Voltage.With(labels).Set(v / 10)
+		}
+		if v, ok := dpNumber(dps, dpPower); ok {
+			m.Power.With(labels).Set(v / 10)
+		}
+		if on, ok := dps[dpSwitchOn].(bool); ok {
 			ison := 0
-			m.Current.With(labels).Set(float64(status.Dps.Current) / 1000)
-			// sometimes it reports 0 volts, but that is impossible in reality
-			if status.Dps.Voltage != 0 {
-				m.Voltage.With(labels).Set(float64(status.Dps.Voltage) / 10)
-			}
-			m.Power.With(labels).Set(float64(status.Dps.Power) / 10)
-			if status.Dps.SwitchOn {
+			if on {
 				ison = 1
 			}
 			m.SwitchOn.With(labels).Set(float64(ison))
 		}
 	}()
 
+	stats := d.sess.Stats()
+	m.ReadPackets.With(labels).Add(float64(stats.ReadPkts))
+	m.SentPackets.With(labels).Add(float64(stats.SentPkts))
+	if stats.ReadErrs > 0 {
+		m.ReadErrors.With(labels).Add(float64(stats.ReadErrs))
+	}
+	if stats.SentErrs > 0 {
+		m.SentErrors.With(labels).Add(float64(stats.SentErrs))
+	}
+	m.Connections.With(labels).Add(float64(d.connects.Load()))
+	connected := 0
+	if d.sess.Connected() {
+		connected = 1
+	}
+	m.Connected.With(labels).Set(float64(connected))
+
 	m.ScrapeDuration.With(labels).Observe(time.Since(start).Seconds())
 
-	if !m.lastSuccessReadTs.IsZero() {
+	d.mu.Lock()
+	lastSuccess, lastFailed := d.lastSuccessReadTs, d.lastFailedReadTs
+	d.mu.Unlock()
+	if !lastSuccess.IsZero() {
+		m.LastSuccessRead.With(labels).Set(float64(lastSuccess.Unix()))
 		m.LastSuccessRead.Collect(ch)
 	}
-	if !m.lastFailedReadTs.IsZero() {
+	if !lastFailed.IsZero() {
+		m.LastFailedRead.With(labels).Set(float64(lastFailed.Unix()))
 		m.LastFailedRead.Collect(ch)
 	}
 	m.SwitchOn.Collect(ch)
@@ -189,18 +147,24 @@ func (e *exporter) collectDevice(dname string, ch chan<- prometheus.Metric, wg *
 	m.SentPackets.Collect(ch)
 	m.ReadErrors.Collect(ch)
 	m.SentErrors.Collect(ch)
+	m.Connected.Collect(ch)
+	m.Connections.Collect(ch)
 	m.ScrapeDuration.Collect(ch)
 }
 
-func New(cfg *internal.ConfigSpec, logger *slog.Logger) prometheus.Collector {
+// New creates collector and starts long-running session to every configured device.
+// Sessions are kept alive (heartbeats, reconnects) until ctx is cancelled.
+func New(ctx context.Context, cfg *internal.ConfigSpec, logger *slog.Logger) prometheus.Collector {
 	e := &exporter{
-		m:   newCommonMetrics(),
-		cfg: cfg,
-		l:   logger,
+		m:       newCommonMetrics(),
+		cfg:     cfg,
+		l:       logger,
+		devices: make(map[string]*device, len(cfg.Devices)),
 	}
-	// create mapping dev-name to client
-	e.clients = lo.MapEntries(cfg.Devices, func(name string, dc internal.DeviceConnectionSpec) (string, client.BlockingClient) {
-		return name, e.clientForDevice(dc)
-	})
+	for name, dc := range cfg.Devices {
+		d := newDevice(name, dc, logger)
+		e.devices[name] = d
+		go d.run(ctx)
+	}
 	return e
 }

@@ -105,6 +105,18 @@ func (e *exporter) newDeviceMetrics() DeviceMetrics {
 			Name:      "read_errors_total",
 			Help:      "Total number of read errors",
 		}, devLabels),
+		Connected: prometheus.NewGaugeVec(prometheus.GaugeOpts{
+			Namespace: namespace,
+			Subsystem: subsystem,
+			Name:      "connected",
+			Help:      "Whether session to device is currently established (1 for connected, 0 for disconnected).",
+		}, devLabels),
+		Connections: prometheus.NewCounterVec(prometheus.CounterOpts{
+			Namespace: namespace,
+			Subsystem: subsystem,
+			Name:      "connections_total",
+			Help:      "Total number of established sessions to device. Increase means that session was lost and reconnected.",
+		}, devLabels),
 	}
 }
 

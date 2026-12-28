@@ -18,6 +18,8 @@ components:
       properties:
         connectTimeout:
           x-go-type: time.Duration
+        heartbeatInterval:
+          x-go-type: time.Duration
         readTimeout:
           x-go-type: time.Duration
         writeTimeout:
@@ -26,5 +28,6 @@ components:
         - address
         - protocol
         - connectTimeout
+        - heartbeatInterval
         - readTimeout
         - writeTimeout

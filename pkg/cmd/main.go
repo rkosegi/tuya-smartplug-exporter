@@ -17,6 +17,7 @@ limitations under the License.
 package main
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"os"
@@ -72,7 +73,7 @@ func main() {
 
 	r := prometheus.NewRegistry()
 	r.MustRegister(version.NewCollector(strings.ReplaceAll(progName, " ", "_")))
-	r.MustRegister(exporter.New(cfg, logger))
+	r.MustRegister(exporter.New(context.Background(), cfg, logger))
 
 	logger.Info("Devices loaded", "count", len(cfg.Devices))
 	handler := promhttp.HandlerFor(
