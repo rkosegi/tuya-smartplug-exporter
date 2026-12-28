@@ -117,6 +117,18 @@ func (e *exporter) newDeviceMetrics() DeviceMetrics {
 			Name:      "connections_total",
 			Help:      "Total number of established sessions to device. Increase means that session was lost and reconnected.",
 		}, devLabels),
+		HeartbeatsSent: prometheus.NewCounterVec(prometheus.CounterOpts{
+			Namespace: namespace,
+			Subsystem: subsystem,
+			Name:      "heartbeats_sent_total",
+			Help:      "Total number of heartbeat packets sent to device",
+		}, devLabels),
+		HeartbeatsRecv: prometheus.NewCounterVec(prometheus.CounterOpts{
+			Namespace: namespace,
+			Subsystem: subsystem,
+			Name:      "heartbeats_received_total",
+			Help:      "Total number of heartbeat replies received from device",
+		}, devLabels),
 	}
 }
 

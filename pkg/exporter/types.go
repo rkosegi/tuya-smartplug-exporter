@@ -52,6 +52,8 @@ type DeviceMetrics struct {
 	LastFailedRead  *prometheus.GaugeVec
 	Connected       *prometheus.GaugeVec
 	Connections     *prometheus.CounterVec
+	HeartbeatsSent  *prometheus.CounterVec
+	HeartbeatsRecv  *prometheus.CounterVec
 }
 
 type GlobalMetrics struct {

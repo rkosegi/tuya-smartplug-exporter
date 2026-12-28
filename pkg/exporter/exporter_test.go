@@ -224,6 +224,10 @@ func TestExporterSession(t *testing.T) {
 	if m["tuya_smartplug_connections_total"] != 1 {
 		t.Errorf("expected single connection, got %v", m["tuya_smartplug_connections_total"])
 	}
+	// 50ms interval, session is up for well over 200ms
+	if sent, recv := m["tuya_smartplug_heartbeats_sent_total"], m["tuya_smartplug_heartbeats_received_total"]; sent < 3 || recv < 2 || recv > sent {
+		t.Errorf("unexpected heartbeat counters: sent=%v, received=%v", sent, recv)
+	}
 }
 
 func TestExporterDeviceDown(t *testing.T) {
