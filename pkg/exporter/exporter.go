@@ -122,6 +122,10 @@ func (e *exporter) collectDevice(dname string, ch chan<- prometheus.Metric, wg *
 	m := e.newDeviceMetrics()
 	start := time.Now()
 	labels := prometheus.Labels{"device": dname}
+	devCfg := e.cfg.Devices[dname]
+	if devCfg.ExtraLabels != nil {
+		maps.Copy(labels, *devCfg.ExtraLabels)
+	}
 
 	func() {
 		defer func() {
@@ -134,10 +138,6 @@ func (e *exporter) collectDevice(dname string, ch chan<- prometheus.Metric, wg *
 			}
 		}()
 		status, stats, err := e.statusForDevice(dname)
-		devCfg := e.cfg.Devices[dname]
-		if devCfg.ExtraLabels != nil {
-			maps.Copy(labels, *devCfg.ExtraLabels)
-		}
 		if stats != nil {
 			m.ReadPackets.With(labels).Add(float64(stats.ReadPkts))
 			m.SentPackets.With(labels).Add(float64(stats.SentPkts))
