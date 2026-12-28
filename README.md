@@ -5,18 +5,19 @@ Tested with Immax Neo Lite smart plug.
 
 Following Tuya LAN protocol versions are supported <sup>1</sup>/tested.
 
-| Version | Supported | Tested |
-|---------|-----------|--------|
-| `3.1`   | ✅         | ✅      |
-| `3.2`   | ❔         | 🚫     |
-| `3.3`   | ❔         | 🚫     |
-| `3.4`   | ✅         | ✅      |
-| `3.5`   | 🚫        | 🚫     |
+| Version | Supported | Tested | Example device |
+|---------|-----------|--------|--------|
+| `3.1`   | ❔         | 🚫      | |
+| `3.2`   | ❔         | 🚫     | |
+| `3.3`   | ✅         | ✅     | Immax NEO LITE 07737L |
+| `3.4`   | ✅         | ✅      | [Immax NEO LITE 07762L](https://www.immax.sk/immax-neo-lite-inteligentna-vnutorna-zasuvka-v2-s-kolikom-typ-e-wifi-p15497/) |
+| `3.5`   | ✅        | ✅     | [Immax NEO LITE 07813L](https://www.immax.sk/immax-neo-lite-inteligentna-vnutorna-zasuvka-v2-s-kolikom-typ-e-wifi-p28572/) |
 
-_1 - supported by protocol library, not by exporter itself_
+
 
 <img width="271" src="docs/smartplug.jpg" alt="smartplug">
 <img width="271" src="docs/smartplug2.jpg" alt="smartplug2">
+<img width="271" src="docs/smartplug3.jpg" alt="smartplug3">
 
 
 ### Setup
