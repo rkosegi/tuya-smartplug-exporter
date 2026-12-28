@@ -1,5 +1,16 @@
 {
   "$defs": {
+    "proto": {
+      "type": "string",
+      "description": "Protocol to use to talk to device",
+      "enum": [
+        "tuya3.1",
+        "tuya3.2",
+        "tuya3.3",
+        "tuya3.4",
+        "tuya3.5"
+      ]
+    },
     "deviceConnectionSpec": {
       "type": "object",
       "additionalProperties": false,
@@ -35,7 +46,7 @@
           "description": "Network write timeout.\nDefault value is 10s"
         },
         "protocol": {
-          "type": "string",
+          "$ref": "#/$defs/proto",
           "description": "What protocol to use when talking to device.\nDefault value is \"tuya3.1\""
         }
       },
