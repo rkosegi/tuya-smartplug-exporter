@@ -53,8 +53,8 @@ github.com/prometheus/exporter-toolkit v0.21.0 h1:0y5I4t0usTRij24zr3K1LYrHiGIw41
 github.com/prometheus/exporter-toolkit v0.21.0/go.mod h1:VU8D6Q9I7bE7SPaHtQvVOxc3dN9CyASZAtp+n3mAJfs=
 github.com/prometheus/procfs v0.22.0 h1:6q9+/JL9IKAPbCmBrv9n5O5Ty3NKnciV5X7YGw0oics=
 github.com/prometheus/procfs v0.22.0/go.mod h1:CvmFr/GVhIjIvWJZW3tgkODBQMRIf0EyWMQLHCHab58=
-github.com/rkosegi/tuya-proto v0.0.0-20261110112519-557b21249b35 h1:gxpcmtPfvlIYBOhIBsxArY5mpS0QkGyHd0Tn7kdJdVU=
-github.com/rkosegi/tuya-proto v0.0.0-20261110112519-557b21249b35/go.mod h1:xiYyBfP4dHm6M9RHS9D8uu7dRH2vnBSCdJilvR9naJs=
+github.com/rkosegi/tuya-proto v0.0.0-20261227220707-872d9d4988ed h1:X7iO0mPeA8dL6mhNZIbC/OHrxwQ+OWN80L0rqOSJrx4=
+github.com/rkosegi/tuya-proto v0.0.0-20261227220707-872d9d4988ed/go.mod h1:VEwy+IIpx/7+6WJ4EYEcFyzuR1B5l1sIb2J0yOIUF7E=
 github.com/rogpeppe/go-internal v1.14.1 h1:UQB4HGPB6osV0SQTLymcB4TgvyWu6ZyliaW0tI/otEQ=
 github.com/rogpeppe/go-internal v1.14.1/go.mod h1:MaRKkUm5W0goXpeCfT7UZI6fk/L7L7so1lCWt35ZSgc=
 github.com/samber/lo v1.53.0 h1:t975lj2py4kJPQ6haz1QMgtId2gtmfktACxIXArw3HM=
