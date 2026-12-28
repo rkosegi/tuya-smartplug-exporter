@@ -97,6 +97,8 @@ tuya_smartplug_sent_packets_total{device="livingroom-1"} 9
 | `tuya_smartplug_last_failed_read_seconds`  | `Gauge`   | Unix timestamp in seconds when last read has failed     | Device |
 | `tuya_smartplug_connected`                 | `Gauge`   | Whether session to device is established (1 or 0)       | Device |
 | `tuya_smartplug_connections_total`         | `Counter` | Total number of established sessions (reconnects)       | Device |
+| `tuya_smartplug_heartbeats_sent_total`     | `Counter` | Total number of heartbeat packets sent to device        | Device |
+| `tuya_smartplug_heartbeats_received_total` | `Counter` | Total number of heartbeat replies received from device  | Device |
 
 
 ### Install using Helm chart to k8s cluster

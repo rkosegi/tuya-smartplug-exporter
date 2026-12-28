@@ -120,6 +120,8 @@ func (e *exporter) collectDevice(d *device, ch chan<- prometheus.Metric, wg *syn
 		m.SentErrors.With(labels).Add(float64(stats.SentErrs))
 	}
 	m.Connections.With(labels).Add(float64(d.connects.Load()))
+	m.HeartbeatsSent.With(labels).Add(float64(stats.HeartbeatsSent))
+	m.HeartbeatsRecv.With(labels).Add(float64(stats.HeartbeatsReceived))
 	connected := 0
 	if d.sess.Connected() {
 		connected = 1
@@ -149,6 +151,8 @@ func (e *exporter) collectDevice(d *device, ch chan<- prometheus.Metric, wg *syn
 	m.SentErrors.Collect(ch)
 	m.Connected.Collect(ch)
 	m.Connections.Collect(ch)
+	m.HeartbeatsSent.Collect(ch)
+	m.HeartbeatsRecv.Collect(ch)
 	m.ScrapeDuration.Collect(ch)
 }
 
