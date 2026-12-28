@@ -23,7 +23,7 @@ require (
 	github.com/prometheus/client_golang v1.25.0
 	github.com/prometheus/common v0.75.0
 	github.com/prometheus/exporter-toolkit v0.21.0
-	github.com/rkosegi/tuya-proto v0.0.0-20261110112519-557b21249b35
+	github.com/rkosegi/tuya-proto v0.0.0-20261227220707-872d9d4988ed
 	github.com/samber/lo v1.53.0
 	gopkg.in/yaml.v3 v3.0.1
 )

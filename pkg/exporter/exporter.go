@@ -45,8 +45,11 @@ func (e *exporter) Describe(ch chan<- *prometheus.Desc) {
 
 func (e *exporter) clientForDevice(dc internal.DeviceConnectionSpec) client.BlockingClient {
 	ver := proto.Version31
-	if dc.Protocol == "tuya3.4" {
+	switch dc.Protocol {
+	case "tuya3.4":
 		ver = proto.Version34
+	case "tuya3.5":
+		ver = proto.Version35
 	}
 	if dc.ConnectTimeout == 0 {
 		dc.ConnectTimeout = time.Second * 10
@@ -74,11 +77,15 @@ func (e *exporter) statusForDevice(name string) (*internal.DpQueryResponse, *dto
 			return nil, new(cl.Stats()), err
 		}
 	}
-	if dc.Protocol == "tuya3.4" {
+	defer func() {
+		_ = cl.Close()
+	}()
+	switch dc.Protocol {
+	case "tuya3.4", "tuya3.5":
 		if err = cl.Send(proto.CmdIdTypeDpQueryNew, make(map[string]any)); err != nil {
 			return nil, new(cl.Stats()), err
 		}
-	} else {
+	default:
 		if err = cl.Send(proto.CmdIdTypeDpQuery, dto.DpQueryRequest{
 			GwId:  dc.Id,
 			DevId: dc.Id,
@@ -86,9 +93,6 @@ func (e *exporter) statusForDevice(name string) (*internal.DpQueryResponse, *dto
 			return nil, new(cl.Stats()), err
 		}
 	}
-	defer func() {
-		_ = cl.Close()
-	}()
 	var out internal.DpQueryResponse
 	if err = cl.Read(&out); err != nil {
 		return nil, new(cl.Stats()), err
