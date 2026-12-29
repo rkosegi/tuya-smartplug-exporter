@@ -16,19 +16,6 @@ limitations under the License.
 
 package internal
 
-// TODO move to protocol library ?
-
-type Dps struct {
-	SwitchOn bool `json:"1"`
-	Current  int  `json:"18"`
-	Power    int  `json:"19"`
-	Voltage  int  `json:"20"`
-}
-
-type DpQueryResponse struct {
-	Dps Dps `json:"dps"`
-}
-
 type DpQueryRequest struct {
 	GwId  string `json:"gwId,omitempty"`
 	DevId string `json:"devId,omitempty"`

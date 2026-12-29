@@ -17,25 +17,8 @@ limitations under the License.
 package exporter
 
 import (
-	"time"
-
 	"github.com/prometheus/client_golang/prometheus"
 )
-
-type PlugInfo struct {
-	Voltage float64
-	Power   float64
-	Current float64
-	On      float64
-}
-
-type Device struct {
-	Name    string
-	Id      string
-	Key     string
-	Ip      string
-	Timeout *time.Duration
-}
 
 type DeviceMetrics struct {
 	ScrapeDuration  *prometheus.SummaryVec
