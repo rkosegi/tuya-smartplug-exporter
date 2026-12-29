@@ -60,11 +60,11 @@ type device struct {
 	lastFailedReadTs  time.Time
 }
 
-func protoVersion(p string) proto.Version {
+func protoVersion(p internal.Proto) proto.Version {
 	switch p {
-	case "tuya3.4":
+	case internal.ProtoTuya34:
 		return proto.Version34
-	case "tuya3.5":
+	case internal.ProtoTuya35:
 		return proto.Version35
 	default:
 		return proto.Version31
