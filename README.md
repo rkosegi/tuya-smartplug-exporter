@@ -14,10 +14,18 @@ Following Tuya LAN protocol versions are supported <sup>1</sup>/tested.
 | `3.5`   | ✅        | ✅     | [Immax NEO LITE 07813L](https://www.immax.sk/immax-neo-lite-inteligentna-vnutorna-zasuvka-v2-s-kolikom-typ-e-wifi-p28572/) |
 
 
-
-<img width="271" src="docs/smartplug.jpg" alt="smartplug">
-<img width="271" src="docs/smartplug2.jpg" alt="smartplug2">
-<img width="271" src="docs/smartplug3.jpg" alt="smartplug3">
+<table>
+  <tr>
+    <td><img width="271" src="docs/smartplug.jpg" alt="smartplug"></td>
+    <td><img width="271" src="docs/smartplug2.jpg" alt="smartplug2"></td>
+    <td><img width="271" src="docs/smartplug3.jpg" alt="smartplug3"></td>
+  </tr>
+  <tr>
+    <td>Immax NEO LITE 07737L</td>
+    <td>Immax NEO LITE 07762L</td>
+    <td>Immax NEO LITE 07813L</td>
+  </tr>
+</table>
 
 
 ### Setup
