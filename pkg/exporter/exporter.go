@@ -66,7 +66,7 @@ func (e *exporter) collectDevice(d *device, ch chan<- prometheus.Metric, wg *syn
 	}
 
 	scrapeFailed := func() {
-		m.ScrapeErrors.With(labels).Inc()
+		d.scrapeErrors.Add(1)
 		e.m.Error.Set(1)
 		d.mu.Lock()
 		d.lastFailedReadTs = time.Now()
@@ -120,6 +120,7 @@ func (e *exporter) collectDevice(d *device, ch chan<- prometheus.Metric, wg *syn
 		m.SentErrors.With(labels).Add(float64(stats.SentErrs))
 	}
 	m.Connections.With(labels).Add(float64(d.connects.Load()))
+	m.ScrapeErrors.With(labels).Add(float64(d.scrapeErrors.Load()))
 	m.HeartbeatsSent.With(labels).Add(float64(stats.HeartbeatsSent))
 	m.HeartbeatsRecv.With(labels).Add(float64(stats.HeartbeatsReceived))
 	connected := 0
@@ -154,6 +155,7 @@ func (e *exporter) collectDevice(d *device, ch chan<- prometheus.Metric, wg *syn
 	m.HeartbeatsSent.Collect(ch)
 	m.HeartbeatsRecv.Collect(ch)
 	m.ScrapeDuration.Collect(ch)
+	m.ScrapeErrors.Collect(ch)
 }
 
 // New creates collector and starts long-running session to every configured device.
