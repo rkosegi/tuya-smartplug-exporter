@@ -253,4 +253,12 @@ func TestExporterDeviceDown(t *testing.T) {
 	if _, ok := m["tuya_smartplug_power"]; ok {
 		t.Error("no value should be reported for unreachable device")
 	}
+	if got, ok := m["tuya_smartplug_scrape_errors_total"]; !ok || got != 1 {
+		t.Errorf("scrape_errors_total after 1 failed scrape: expected 1, got %v (present: %v)", got, ok)
+	}
+	// counter must accumulate across scrapes, not reset with per-scrape metrics
+	m = gather(t, e)
+	if got := m["tuya_smartplug_scrape_errors_total"]; got != 2 {
+		t.Errorf("scrape_errors_total after 2 failed scrapes: expected 2, got %v", got)
+	}
 }

@@ -49,6 +49,9 @@ type device struct {
 	l        *slog.Logger
 	sess     client.Session
 	connects atomic.Int64
+	// cumulative failed scrapes; DeviceMetrics are rebuilt per scrape,
+	// so the total must live on the device (like connects)
+	scrapeErrors atomic.Int64
 
 	mu  sync.Mutex
 	dps dto.DpsMap

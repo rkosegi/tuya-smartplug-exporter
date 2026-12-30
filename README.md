@@ -95,6 +95,7 @@ tuya_smartplug_sent_packets_total{device="livingroom-1"} 9
 | `tuya_smartplug_current`                   | `Gauge`   | Electrical current drawn, in Amperes                    | Device |
 | `tuya_smartplug_power`                     | `Gauge`   | Total power used, in Watts                              | Device |
 | `tuya_smartplug_scrape_duration`           | `Summary` | Summary of scrape operation                             | Device |
+| `tuya_smartplug_scrape_errors_total`       | `Counter` | Total number of failed scrapes                          | Device |
 | `tuya_smartplug_switch_on`                 | `Gauge`   | Whether the plug is switched on (1 for on, 0 for off)   | Device |
 | `tuya_smartplug_voltage`                   | `Gauge`   | Electrical voltage, in Volts                            | Device |
 | `tuya_smartplug_read_errors_total`         | `Counter` | Total number of read errors                             | Device |
